@@ -54,28 +54,189 @@ def generate_similar_pair(length, change_percentage):
     return seq_a, "".join(seq_b)
 
 
+# Helpers for generating specific types of test cases
+# Characters used exclusively for insertions.
+INSERT_ALPHABET = "XYZ"
+
+
+def generate_identical_pair(length):
+    """Generate two identical sequences."""
+    seq_a = generate_sequence(length)
+    return seq_a, seq_a
+
+
+def generate_insertions_only(length, num_insertions):
+    """
+    Generate B by inserting characters into A.
+
+    The inserted characters are not in ALPHABET,
+    so the expected edit distance is num_insertions.
+    """
+    seq_a = generate_sequence(length)
+    seq_b = list(seq_a)
+
+    for _ in range(num_insertions):
+        position = rng.randrange(len(seq_b) + 1)
+        character = rng.choice(INSERT_ALPHABET)
+
+        seq_b.insert(position, character)
+
+    return seq_a, "".join(seq_b)
+
+
+def generate_deletions_only(length, num_deletions):
+    """
+    Generate B by deleting characters from A.
+    """
+    seq_a = generate_sequence(length)
+
+    deleted_positions = set(
+        rng.sample(range(length), num_deletions)
+    )
+
+    seq_b = "".join(
+        character
+        for index, character in enumerate(seq_a)
+        if index not in deleted_positions
+    )
+
+    return seq_a, seq_b
+
+
+def generate_mixed_pair(length, num_insertions, num_deletions):
+    """
+    Generate B by performing both insertions and deletions.
+
+    First delete characters from A, then insert new
+    characters into the resulting sequence.
+    """
+    seq_a = generate_sequence(length)
+
+    # Perform deletions
+    deleted_positions = set(
+        rng.sample(range(length), num_deletions)
+    )
+
+    seq_b = [
+        character
+        for index, character in enumerate(seq_a)
+        if index not in deleted_positions
+    ]
+
+    # Perform insertions
+    for _ in range(num_insertions):
+        position = rng.randrange(len(seq_b) + 1)
+        character = rng.choice(INSERT_ALPHABET)
+
+        seq_b.insert(position, character)
+
+    return seq_a, "".join(seq_b)
+
+
+# Research paper example
+PAPER_A = "abcabba"
+PAPER_B = "cbabac"
+
+
 def generate_test_cases():
 
     test_cases = []
 
     lengths = [50, 100, 200, 400]
-    change_percentages = [0.0, 0.10, 0.25, 0.50]
+    edit_counts = [0, 5, 10, 200]
+
+    # lengths = [500, 1000, 1500] # larger lengths for more significant benchmarking
+    # edit_counts = [0, 100, 150, 200, 400] # larger edit counts for more significant benchmarking
+
+    # --------------------------------------------------
+    # 1. Identical sequences
+    # --------------------------------------------------
 
     for length in lengths:
-        for percentage in change_percentages:
 
-            seq_a, seq_b = generate_similar_pair(
-                length,
-                percentage
+        seq_a, seq_b = generate_identical_pair(length)
+
+        test_cases.append({
+            "name": f"Identical N={length}",
+            "seq_a": seq_a,
+            "seq_b": seq_b,
+            "expected_distance": 0,
+            "category": "identical"
+        })
+
+    # --------------------------------------------------
+    # 2. Insertions only
+    # --------------------------------------------------
+
+    for length in lengths:
+        for count in edit_counts:
+
+            seq_a, seq_b = generate_insertions_only(
+                length, count
             )
 
             test_cases.append({
-                "name": f"N={length}, changes={percentage:.0%}",
+                "name": f"Insert N={length} K={count}",
                 "seq_a": seq_a,
-                "seq_b": seq_b
+                "seq_b": seq_b,
+                "expected_distance": count,
+                "category": "insertions"
             })
 
+    # --------------------------------------------------
+    # 3. Deletions only
+    # --------------------------------------------------
+
+    for length in lengths:
+        for count in edit_counts:
+
+            seq_a, seq_b = generate_deletions_only(
+                length, count
+            )
+
+            test_cases.append({
+                "name": f"Delete N={length} K={count}",
+                "seq_a": seq_a,
+                "seq_b": seq_b,
+                "expected_distance": count,
+                "category": "deletions"
+            })
+
+    # --------------------------------------------------
+    # 4. Mixed insertions and deletions
+    # --------------------------------------------------
+
+    for length in lengths:
+        for count in edit_counts:
+
+            seq_a, seq_b = generate_mixed_pair(
+                length,
+                num_insertions=count,
+                num_deletions=count
+            )
+
+            test_cases.append({
+                "name": f"Mixed N={length} K={count}+{count}",
+                "seq_a": seq_a,
+                "seq_b": seq_b,
+                "expected_distance": count * 2,
+                "category": "mixed"
+            })
+
+    # --------------------------------------------------
+    # 5. Research paper example
+    # --------------------------------------------------
+
+    test_cases.append({
+        "name": "Research Paper Example",
+        "seq_a": PAPER_A,
+        "seq_b": PAPER_B,
+        "expected_distance": 5,
+        "category": "paper"
+    })
+
     return test_cases
+
 
 
 # --------------------------------------------------
@@ -158,7 +319,12 @@ def run_distance_tests(test_cases):
             "myers_steps"
         )
 
-        correct = dp_result == myers_result
+        expected = case["expected_distance"]
+
+        correct = (
+            dp_result == myers_result
+            and dp_result == expected
+        )
 
         results.append({
             "name": case["name"],
@@ -238,6 +404,7 @@ def run_script_tests(test_cases):
         )
 
         myers_distance, myers_script = myers_result
+        expected = case["expected_distance"]
 
         # Validate DP script
         dp_rebuilt_a, dp_rebuilt_b = algorithms.apply_script(
@@ -248,6 +415,7 @@ def run_script_tests(test_cases):
             dp_rebuilt_a == list(seq_a)
             and dp_rebuilt_b == list(seq_b)
             and algorithms.count_edits(dp_script) == dp_distance
+            and dp_distance == expected
         )
 
         # Validate Myers script
@@ -259,6 +427,7 @@ def run_script_tests(test_cases):
             myers_rebuilt_a == list(seq_a)
             and myers_rebuilt_b == list(seq_b)
             and algorithms.count_edits(myers_script) == myers_distance
+            and myers_distance == expected
         )
 
         results.append({
