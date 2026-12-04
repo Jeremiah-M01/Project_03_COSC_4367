@@ -142,8 +142,11 @@ def generate_test_cases():
 
     test_cases = []
 
+    # Note if edit counts are too large relative to the length for delete count, the program will treat the number of edit counts 
+    # equal to the length of the sequence as the maximum number of edits possible. 
+    # This is because you cannot delete more characters than are present in the sequence.
     lengths = [50, 100, 200, 400]
-    edit_counts = [0, 5, 10, 200]
+    edit_counts = [0, 5, 10, 20]
 
     # lengths = [500, 1000, 1500] # larger lengths for more significant benchmarking
     # edit_counts = [0, 100, 150, 200, 400] # larger edit counts for more significant benchmarking
