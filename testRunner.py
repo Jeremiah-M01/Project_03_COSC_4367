@@ -189,6 +189,9 @@ def generate_test_cases():
 
     for length in lengths:
         for count in edit_counts:
+            # can't delete more symbols than A has
+            if count > length:
+                continue
 
             seq_a, seq_b = generate_deletions_only(
                 length, count
@@ -208,6 +211,9 @@ def generate_test_cases():
 
     for length in lengths:
         for count in edit_counts:
+            # same limit as deletions
+            if count > length:
+                continue
 
             seq_a, seq_b = generate_mixed_pair(
                 length,

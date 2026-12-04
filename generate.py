@@ -17,7 +17,7 @@ def create_pair(length,edit_fraction,alphabet_size,rng):
     seq_b = list(seq_a)
     num_edits = round(edit_fraction *length)
     for _ in range(min(num_edits // 2, len(seq_b))):
-        del seq_b[rng.randrang(len(seq_b))]
+        del seq_b[rng.randrange(len(seq_b))]
     for _ in range(num_edits - num_edits//2):
         seq_b.insert(rng.randrange(len(seq_b) + 1), rng.randrange(alphabet_size))
     return seq_a, seq_b
