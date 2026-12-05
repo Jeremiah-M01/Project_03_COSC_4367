@@ -19,6 +19,7 @@ Python 3, no extra packages except matplotlib for the plots.
 | `python3 plot_space.py` | Reads `results/space.csv` and saves `space_memory.png` and `space_time.png` to `results/` (needs matplotlib) |
 
 `sweep.py` flags: `--sizes`, `--alphabets`, `--repeats`, `--seed` (default 42), `--out`. The numbers in the report come from the default run.
+`space.py` flags: `--sizes`, `--fractions`, `--alphabet`, `--repeats`, `--seed` (default 42), `--out`, `--quick`.
 
 ## Files
 - `algorithms.py`: DP (`dp_length`, `dp_script`) and Myers (`myers_length`, `myers_script`), with op counters
