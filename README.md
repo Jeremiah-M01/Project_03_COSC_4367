@@ -13,11 +13,19 @@ Python 3, no extra packages except matplotlib for the plots.
 | `python3 sweep.py` | Crossover experiment (N = 500-4000, alphabets 4/26/256). Writes `results/sweep.csv` and prints where DP overtakes Myers. Takes a few minutes |
 | `python3 sweep.py --quick` | Small version of the sweep, about 10 seconds |
 | `python3 plot.py` | Reads `results/sweep.csv` and saves the figures to `results/` (needs `pip install matplotlib`) |
+| `python3 test_linear.py` | Correctness checks for the linear space version: same D as DP and Myers, and the script rebuilds A and B |
+| `python3 space.py` | Time and peak memory of the DP, Myers and linear space scripts (N = 500-2000). Writes `results/space.csv`. Takes a couple of minutes |
+| `python3 space.py --quick` | Small version of the space experiment, a few seconds |
+| `python3 plot_space.py` | Reads `results/space.csv` and saves `space_memory.png` and `space_time.png` to `results/` (needs matplotlib) |
 
 `sweep.py` flags: `--sizes`, `--alphabets`, `--repeats`, `--seed` (default 42), `--out`. The numbers in the report come from the default run.
+`space.py` flags: `--sizes`, `--fractions`, `--alphabet`, `--repeats`, `--seed` (default 42), `--out`, `--quick`.
 
 ## Files
 - `algorithms.py`: DP (`dp_length`, `dp_script`) and Myers (`myers_length`, `myers_script`), with op counters
+- `linear_space.py`: the paper's linear space refinement (middle snake, divide and conquer), `linear_script`
+- `space.py`, `plot_space.py`: time and memory comparison of the three script algorithms
+- `test_linear.py`: correctness checks for the linear space version
 - `generate.py`: random pairs using the paper's model (Section 4.1)
 - `test.py`, `testRunner.py`: correctness and benchmark cases
 - `sweep.py`, `plot.py`: crossover experiment and figures
