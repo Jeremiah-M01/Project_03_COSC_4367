@@ -22,3 +22,56 @@ Python 3, no extra packages except matplotlib for the plots.
 - `test.py`, `testRunner.py`: correctness and benchmark cases
 - `sweep.py`, `plot.py`: crossover experiment and figures
 - `results/`: CSV and figures from our run
+
+## Exact block-move extension
+
+This extension converts matching delete and insert blocks produced by Myers into
+block-move operations. It reports a move cost while preserving the original Myers
+distance.
+
+### Usage
+
+- Run correctness tests with `python3 test_extension.py`.
+- Run the benchmark with `python3 extension_experiments.py`.
+- Compare two UTF-8 source files with `python3 extension.py old.py new.py`.
+- Add `--characters` to compare characters instead of lines.
+
+In Python, call `extended_myers(a, b)` with either sequence or iterable type
+supported by the Myers implementation. It returns:
+
+- the original Myers edit distance;
+- a list of `Block` and `Move` objects.
+
+The `rebuild(operations)` helper reconstructs both inputs from these objects.
+Coordinates are zero-based in Python and converted to one-based coordinates in
+CLI output.
+
+### Cost and matching rules
+
+`extended_cost(operations)` counts a move as one operation. It counts each
+unmatched inserted or deleted element separately, while unchanged blocks cost
+nothing.
+
+The extension:
+
+- matches only identical, complete runs containing at least two elements;
+- pairs duplicate runs greedily in Myers script order;
+- does not detect partial or modified moves;
+- does not guarantee a globally optimal move-aware distance;
+- may miss moves if Myers chooses a different alignment.
+
+These rules show how a move could be represented, not the author's editing
+intent.
+
+### Benchmark
+
+The benchmark uses unique synthetic lines and known relocations. For these cases,
+precision and recall are defined as:
+
+- **Precision:** detected moves that match the known relocation;
+- **Recall:** known relocations that the extension detected.
+
+Blank precision or recall values indicate that the metric is undefined for that
+row. Timing results are medians of five runs. Peak Python allocation is measured
+separately with `tracemalloc`. The benchmark does not objectively measure
+readability.
